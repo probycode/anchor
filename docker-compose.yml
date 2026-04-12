@@ -1,0 +1,41 @@
+services:
+  anchor:
+    image: ghcr.io/probycode/anchor:latest
+    container_name: anchor
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      ANCHOR_BASE_DOMAIN: example.com
+      ANCHOR_LOCAL_IP: 192.168.1.10
+      ANCHOR_HOSTS: >
+        [
+          { "name": "local", "socket": "unix:///var/run/docker.sock" },
+          { "name": "remote", "socket": "tcp://192.168.1.11:2375" }
+        ]
+      ANCHOR_TUNNEL_SERVICE: http://traefik:80  # Default target for tunnel ingress rules
+      ANCHOR_STATIC_SERVICES: >
+        [
+          { "name": "service1", "access": "internal", "ip": "192.168.1.20" },
+          { "name": "service2", "access": "internal", "ip": "192.168.1.21" }
+        ]
+      # Uptime Kuma integration (optional — remove to disable)
+      # ANCHOR_UPTIME_KUMA_URL: http://uptime-kuma:3001
+      # ANCHOR_UPTIME_KUMA_USERNAME: ${UPTIME_KUMA_USERNAME}
+      # ANCHOR_UPTIME_KUMA_PASSWORD: ${UPTIME_KUMA_PASSWORD}
+      # Optional Grafana Loki sink for logs
+      # LOKI_URL: http://loki:3100
+      CF_API_TOKEN: ${CF_API_TOKEN}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID}
+      CF_TUNNEL_ID: ${CF_TUNNEL_ID}
+    labels:
+      anchor.name: "anchor"
+      anchor.access: "internal"
+    networks:
+      - web
+
+networks:
+  web:
+    external: true
