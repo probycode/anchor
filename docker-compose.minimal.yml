@@ -1,0 +1,33 @@
+# Minimal example: Anchor only, no Traefik, no automatic TLS.
+# Use this if you just want Cloudflare DNS records (and optional Tunnel routes)
+# managed from container labels, and you're fine with plain HTTP on your LAN.
+#
+# For the full stack with HTTPS via Traefik + Let's Encrypt wildcard cert,
+# use docker-compose.yml instead.
+
+services:
+  anchor:
+    image: ghcr.io/probycode/anchor:latest
+    container_name: anchor
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      ANCHOR_BASE_DOMAIN: ${ANCHOR_BASE_DOMAIN}
+      ANCHOR_LOCAL_IP: ${ANCHOR_LOCAL_IP}
+      CF_API_TOKEN: ${CF_API_TOKEN}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID}
+      # Only needed if you use anchor.access=external on any container
+      CF_TUNNEL_ID: ${CF_TUNNEL_ID}
+      # Optional: shared default tunnel target if you don't set anchor.tunnel.service per container
+      # ANCHOR_TUNNEL_SERVICE: http://your-proxy:80
+      ANCHOR_STATIC_SERVICES: >
+        [
+          { "name": "service1", "access": "internal", "ip": "192.168.1.20" },
+          { "name": "service2", "access": "internal", "ip": "192.168.1.21" }
+        ]
+    labels:
+      anchor.name: "anchor"
+      anchor.access: "internal"
