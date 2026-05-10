@@ -1,5 +1,5 @@
 # Stage 1: Build React UI
-FROM node:22-alpine AS ui-build
+FROM node:26-alpine AS ui-build
 WORKDIR /app/ui
 COPY ui/package*.json ./
 RUN npm ci
